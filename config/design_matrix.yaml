@@ -1,0 +1,64 @@
+# Parametric Micro-Channel Liquid Cold Plate DOE Configuration
+# OpenFOAM 14 multi-region conjugate heat transfer (foamMultiRun)
+
+project:
+  name: cfd-coldplate-doe-python
+  description: "Automated 9-point CHT DOE for a 300 W copper micro-channel cold plate"
+
+geometry:
+  plate_width_mm: 21.0       # Active heated width W (mm)
+  plate_length_mm: 60.0      # Flow length L (mm)
+  base_thickness_mm: 2.0     # Copper base thickness below channels (mm)
+  channel_height_mm: 2.0     # Channel / fin height H_ch (mm)
+  fin_thickness_mm: 0.6      # Fin thickness t_fin (mm)
+
+operating_conditions:
+  total_heat_load_W: 300.0   # Constant base heat load (W)
+  inlet_temp_C: 25.0         # Water inlet temperature (C)
+  inlet_temp_K: 298.15       # Water inlet temperature (K)
+  turbulence_intensity: 0.05 # Inlet turbulence intensity (-)
+  mixing_length_ratio: 0.07  # l = 0.07 * D_h
+
+materials:
+  fluid:
+    name: water_25C
+    rho: 997.0               # kg/m^3
+    Cp: 4182.0               # J/(kg*K)
+    mu: 8.9e-4               # Pa*s
+    Pr: 6.14                 # -
+    molWeight: 18.015        # g/mol
+  solid:
+    name: copper
+    rho: 8960.0              # kg/m^3
+    Cv: 385.0                # J/(kg*K)
+    kappa: 385.0             # W/(m*K)
+    molWeight: 63.55         # g/mol
+
+# 9-point full-factorial Design Matrix (3 fin pitches x 3 flow rates)
+design_matrix:
+  fin_pitch_mm: [1.5, 2.5, 3.5]
+  flow_rate_lpm: [2.0, 4.0, 6.0]
+
+# Baseline structured hex mesh settings (locked across all 9 DOE points)
+mesh:
+  nx: 100                    # Streamwise cells along 60 mm
+  x_grading: 2.0             # Refined toward inlet for entry region
+  ny_channel: 28             # Spanwise cells across fluid channel width
+  nz_channel: 28             # Vertical cells across fluid channel height
+  ny_half_fin: 6             # Cells across each half-fin (t_fin / 2)
+  nz_base: 10                # Cells across copper base thickness
+  first_cell_um: 11.0        # Target first-cell height at wetted walls (um)
+
+solver:
+  n_procs: 5                 # Default MPI ranks per simulation
+  max_concurrent_jobs: 4     # 4 concurrent cases x 5 ranks = 20 threads
+  end_time: 1500             # Steady-state iterations (foamMultiRun)
+  write_interval: 750
+  purge_write: 2
+
+# Automated V&V Guardrail Gate (evaluated before accepting any design point)
+vv_guardrails:
+  max_mass_err_pct: 0.5      # |m_in - m_out| / m_in < 0.5%
+  max_energy_err_pct: 1.0    # |Q_in - Q_out| / Q_in < 1.0%
+  yplus_mean_max: 1.0        # Viscous sublayer resolved mean y+
+  yplus_max_limit: 5.0       # Viscous sublayer upper bound max y+

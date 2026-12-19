@@ -1,0 +1,195 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+regionSolvers
+{
+    fluid           fluid;
+    solid           solid;
+}
+
+startFrom       startTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         1500;
+
+deltaT          1;
+
+writeControl    timeStep;
+
+writeInterval   500;
+
+purgeWrite      2;
+
+writeFormat     ascii;
+
+writePrecision  8;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+functions
+{
+    massFlowInlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          fluid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           inlet;
+        operation       sum;
+        fields          (phi);
+    }
+
+    massFlowOutlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          fluid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           outlet;
+        operation       sum;
+        fields          (phi);
+    }
+
+    pressureInlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          fluid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           inlet;
+        operation       areaAverage;
+        fields          (p);
+    }
+
+    pressureOutlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          fluid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           outlet;
+        operation       areaAverage;
+        fields          (p);
+    }
+
+    tempBulkInlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          fluid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           inlet;
+        operation       average;
+        weightField     phi;
+        fields          (T);
+    }
+
+    tempBulkOutlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          fluid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           outlet;
+        operation       average;
+        weightField     phi;
+        fields          (T);
+    }
+
+    heatBaseMax
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          solid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           heatBase;
+        operation       max;
+        fields          (T);
+    }
+
+    heatBaseAvg
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        region          solid;
+        log             false;
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    timeStep;
+        writeInterval   50;
+        patch           heatBase;
+        operation       areaAverage;
+        fields          (T);
+    }
+
+    yPlusFluid
+    {
+        type            yPlus;
+        libs            ("libfieldFunctionObjects.so");
+        region          fluid;
+        patches         (fluid_to_solid topWall);
+        log             true;
+        executeControl  writeTime;
+        writeControl    writeTime;
+    }
+}
+
+// ************************************************************************* //
